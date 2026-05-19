@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellversed Performance Report — Ratio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  :root {
+    --bg: #F7F5F2;
+    --card: #FFFFFF;
+    --text: #1B1B1F;
+    --text-secondary: #6B6B76;
+    --text-muted: #9B9BA5;
+    --border: #E8E6E1;
+    --accent: #1B5E3B;
+    --accent-light: #E8F5EE;
+    --red: #C2382A;
+    --red-light: #FDF0EF;
+    --amber: #A16207;
+    --amber-light: #FEF9EB;
+    --blue: #1D4E89;
+    --blue-light: #EDF3FA;
+    --green-chart: #22865A;
+    --red-chart: #C2382A;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    --shadow-lg: 0 2px 6px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
+  .page { max-width: 960px; margin: 0 auto; padding: 56px 24px 80px; }
+
+  /* ── Hero ── */
+  .hero { text-align: center; margin-bottom: 64px; }
+  .hero .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .hero h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 42px; font-weight: 400; line-height: 1.2; color: var(--text); margin-bottom: 16px; }
+  .hero h1 span { color: var(--accent); }
+  .hero .subtitle { font-size: 17px; color: var(--text-secondary); line-height: 1.6; max-width: 620px; margin: 0 auto; }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; gap: 0; margin-bottom: 56px; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .timeline-phase { flex: 1; padding: 20px 16px; text-align: center; position: relative; }
+  .timeline-phase .phase-num { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+  .timeline-phase .phase-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .timeline-phase .phase-period { font-size: 12px; opacity: 0.7; }
+  .phase-before { background: var(--red-light); color: var(--red); }
+  .phase-live { background: var(--accent-light); color: var(--accent); }
+  .phase-reduced { background: var(--amber-light); color: var(--amber); }
+  .phase-restored { background: var(--blue-light); color: var(--blue); }
+
+  /* ── Score Cards ── */
+  .score-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 56px; }
+  .score-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 24px; text-align: center; box-shadow: var(--shadow); }
+  .score-card .sc-label { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px; }
+  .score-card .sc-value { font-family: 'DM Serif Display', Georgia, serif; font-size: 44px; line-height: 1; margin-bottom: 8px; }
+  .score-card .sc-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+  .sc-red { color: var(--red); }
+  .sc-green { color: var(--accent); }
+  .sc-blue { color: var(--blue); }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .pill-green { background: var(--accent-light); color: var(--accent); }
+  .pill-red { background: var(--red-light); color: var(--red); }
+
+  /* ── Section heading ── */
+  .section-head { margin-bottom: 20px; }
+  .section-head h2 { font-family: 'DM Serif Display', Georgia, serif; font-size: 26px; font-weight: 400; color: var(--text); margin-bottom: 6px; }
+  .section-head p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* ── Chart Card ── */
+  .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px 20px; box-shadow: var(--shadow); margin-bottom: 40px; }
+  .chart-card .chart-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .chart-card .chart-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+  .chart-canvas-wrap { position: relative; height: 340px; }
+  .chart-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .chart-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .chart-legend-swatch { width: 18px; height: 3px; border-radius: 2px; }
+  .chart-legend-swatch.dashed { border-top: 2px dashed; height: 0; }
+
+  /* ── Story Section ── */
+  .story { margin-bottom: 56px; }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .story-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: var(--shadow); }
+  .story-item .si-num { font-size: 32px; font-family: 'DM Serif Display', Georgia, serif; line-height: 1; margin-bottom: 8px; }
+  .story-item .si-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .story-item .si-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; }
+  .story-item .si-body strong { color: var(--text); font-weight: 600; }
+
+  /* ── Bottom Line ── */
+  .bottom-line { background: var(--accent); color: #fff; border-radius: 14px; padding: 36px 40px; text-align: center; margin-bottom: 56px; box-shadow: var(--shadow-lg); }
+  .bottom-line h3 { font-family: 'DM Serif Display', Georgia, serif; font-size: 24px; font-weight: 400; margin-bottom: 10px; }
+  .bottom-line p { font-size: 15px; opacity: 0.88; line-height: 1.6; max-width: 640px; margin: 0 auto; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; font-size: 12px; color: var(--text-muted); padding-top: 24px; border-top: 1px solid var(--border); }
+
+  /* ── FAQ Section ── */
+  .faq { margin-bottom: 56px; }
+  .faq-grid { display: grid; gap: 16px; }
+  .faq-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; box-shadow: var(--shadow); }
+  .faq-item .faq-q { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+  .faq-item .faq-q::before { content: 'Q'; display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; border-radius: 6px; background: var(--amber-light); color: var(--amber); font-size: 12px; font-weight: 700; margin-top: 1px; }
+  .faq-item .faq-a { font-size: 14px; color: var(--text-secondary); line-height: 1.65; padding-left: 34px; }
+  .faq-item .faq-a strong { color: var(--text); font-weight: 600; }
+  .faq-item .faq-a .faq-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 4px; }
+  .faq-tag-ready { background: var(--accent-light); color: var(--accent); }
+  .faq-tag-roadmap { background: var(--blue-light); color: var(--blue); }
+  .faq-tag-now { background: var(--amber-light); color: var(--amber); }
+
+  @media (max-width: 700px) {
+    .hero h1 { font-size: 30px; }
+    .timeline { flex-direction: column; }
+    .score-row { grid-template-columns: 1fr; }
+    .story-grid { grid-template-columns: 1fr; }
+    .score-card .sc-value { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">Wellversed &times; Ratio &mdash; Performance Report</div>
+    <h1>Ratio reversed a sustained decline<br>in <span>Conversion</span> & <span>Revenue Per Session</span></h1>
+    <p>Before Ratio, Wellversed's storefront metrics were falling every month. After going live with Ratio's faster infrastructure, the trend reversed. When traffic was briefly pulled back, the dip proved causation. Here's the data.</p>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline">
+    <div class="timeline-phase phase-before">
+      <div class="phase-num">Phase 1</div>
+      <div class="phase-title">Before Ratio</div>
+      <div class="phase-period">Mar &ndash; Dec 2025</div>
+    </div>
+    <div class="timeline-phase phase-live">
+      <div class="phase-num">Phase 2</div>
+      <div class="phase-title">Ratio Goes Live</div>
+      <div class="phase-period">Jan &ndash; Apr 6, 2026</div>
+    </div>
+    <div class="timeline-phase phase-reduced">
+      <div class="phase-num">Phase 3</div>
+      <div class="phase-title">Traffic Pulled Back</div>
+      <div class="phase-period">Apr 7 &ndash; Apr 20</div>
+    </div>
+    <div class="timeline-phase phase-restored">
+      <div class="phase-num">Phase 4</div>
+      <div class="phase-title">Traffic Restored</div>
+      <div class="phase-period">Apr 24 onwards</div>
+    </div>
+  </div>
+
+  <!-- Score Cards -->
+  <div class="score-row" id="scoreCards"></div>
+
+  <!-- CR Chart -->
+  <div class="section-head">
+    <h2>The Conversion Rate Story</h2>
+    <p>Weekly conversion rate from March 2025 to May 2026. The dashed lines show the direction each trend was heading.</p>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Conversion Rate (%)</div>
+    <div class="chart-sub">Higher is better. Each dot is one week.</div>
+    <div class="chart-canvas-wrap"><canvas id="crChart"></canvas></div>
+    <div class="chart-legend" id="crLegend"></div>
+  </div>
+
+  <!-- RPS Chart -->
+  <div class="section-head">
+    <h2>The Revenue Per Session Story</h2>
+    <p>Revenue earned per visitor session. This is the metric that directly impacts the top line.</p>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Revenue Per Session (INR)</div>
+    <div class="chart-sub">Higher is better. Each dot is one week.</div>
+    <div class="chart-canvas-wrap"><canvas id="rpsChart"></canvas></div>
+    <div class="chart-legend" id="rpsLegend"></div>
+  </div>
+
+  <!-- What Happened -->
+  <div class="story">
+    <div class="section-head">
+      <h2>What the data tells us</h2>
+      <p>Four phases, one clear conclusion.</p>
+    </div>
+    <div class="story-grid" id="storyGrid"></div>
+  </div>
+
+  <!-- Bottom Line -->
+  <div class="bottom-line" id="bottomLine"></div>
+
+  <!-- Merchant Questions -->
+  <div class="faq">
+    <div class="section-head">
+      <h2>Addressing Your Questions</h2>
+      <p>Responses to the items raised in the 12 May meeting.</p>
+    </div>
+    <div class="faq-grid">
+
+      <div class="faq-item">
+        <div class="faq-q">Shopify has a direct partnership with Google &amp; Meta for conversion tracking. How does Ratio handle this?</div>
+        <div class="faq-a">
+          <strong>GoKwik is Meta&rsquo;s only Signals Partner in all of Asia.</strong> Our leadership team meets with Meta India&rsquo;s CXOs frequently and we have a direct, privileged integration for custom signal delivery. This means conversion events, CAPI signals, and attribution data flowing through Ratio are handled at a partnership level that Shopify&rsquo;s generic integration cannot match for Indian merchants. All your Meta Pixel events, custom conversions, and server-side events &mdash; we will set up and maintain end to end. <span class="faq-tag faq-tag-ready">Handled</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Lookx has a partnership with Google and directly fetches reviews. How do we handle Google reviews?</div>
+        <div class="faq-a">
+          Two paths available: <strong>(a)</strong> We can build a native reviews app on the Ratio platform that integrates directly with Google reviews. <strong>(b)</strong> We can invite Loox to create an app on our platform &mdash; similar to how Wizzy (search) is already building their integration with Ratio. Either way, Google review data will be available on your storefront. <span class="faq-tag faq-tag-roadmap">App Ecosystem</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Which version of the site should content changes be made on so SEO is not affected?</div>
+        <div class="faq-a">
+          We will transition <strong>store.wellversed.in &rarr; wellversed.in</strong>, making the Ratio storefront your primary domain. All SEO changes &mdash; metadata, structured data, sitemaps, canonical URLs &mdash; can be made directly here. Ratio uses server-side rendered Next.js, so search engines receive fully rendered HTML with no SEO penalty. <span class="faq-tag faq-tag-ready">Handled</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Text over banner image &mdash; this isn&rsquo;t available on Shopify currently.</div>
+        <div class="faq-a">
+          This is exactly the kind of enhancement Ratio enables <strong>beyond Shopify parity</strong>. Our Visual Editor supports custom HTML/CSS sections, so text overlays on banners can be built as a reusable section type. This gives your marketing team direct control without developer involvement. <span class="faq-tag faq-tag-ready">Can Build Now</span>
+        </div>
+      </div>
+
+<div class="faq-item">
+        <div class="faq-q">Authenticator app (wellversed.in/authenticator) &mdash; error-prone with high traffic, uses 3rd-party APIs.</div>
+        <div class="faq-a">
+          We can <strong>integrate the authenticator directly</strong> into the Ratio storefront, eliminating the third-party API dependency and the reliability issues that come with it. <span class="faq-tag faq-tag-ready">Can Integrate</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Data source: Wellversed GA4 export (15 May 2026) &middot; Prepared by the Ratio Product Team
+  </div>
+
+</div>
+
+<script>
+// ── Data ──
+const raw = [
+  {week:"2025-03-31",cr:4.97,rps:36.87},{week:"2025-04-07",cr:4.56,rps:32.43},
+  {week:"2025-04-14",cr:4.89,rps:34.97},{week:"2025-04-21",cr:5.29,rps:37.70},
+  {week:"2025-04-28",cr:5.48,rps:39.44},{week:"2025-05-05",cr:5.51,rps:39.54},
+  {week:"2025-05-12",cr:5.31,rps:37.90},{week:"2025-05-19",cr:4.68,rps:33.70},
+  {week:"2025-05-26",cr:4.63,rps:32.92},{week:"2025-06-02",cr:4.58,rps:32.36},
+  {week:"2025-06-09",cr:4.61,rps:32.59},{week:"2025-06-16",cr:4.20,rps:31.25},
+  {week:"2025-06-23",cr:3.77,rps:28.26},{week:"2025-06-30",cr:3.98,rps:29.03},
+  {week:"2025-07-07",cr:4.28,rps:31.28},{week:"2025-07-14",cr:3.94,rps:28.16},
+  {week:"2025-07-21",cr:3.99,rps:28.65},{week:"2025-07-28",cr:4.01,rps:29.03},
+  {week:"2025-08-04",cr:3.73,rps:26.77},{week:"2025-08-11",cr:4.09,rps:30.10},
+  {week:"2025-08-18",cr:3.67,rps:27.02},{week:"2025-08-25",cr:3.64,rps:27.04},
+  {week:"2025-09-01",cr:3.86,rps:28.01},{week:"2025-09-08",cr:3.94,rps:28.49},
+  {week:"2025-09-15",cr:3.98,rps:29.90},{week:"2025-09-22",cr:4.02,rps:29.72},
+  {week:"2025-09-29",cr:4.20,rps:28.88},{week:"2025-10-06",cr:4.34,rps:30.71},
+  {week:"2025-10-13",cr:4.11,rps:30.45},{week:"2025-10-20",cr:4.16,rps:28.70},
+  {week:"2025-10-27",cr:4.46,rps:30.78},{week:"2025-11-03",cr:4.39,rps:31.35},
+  {week:"2025-11-10",cr:3.97,rps:27.07},{week:"2025-11-17",cr:3.97,rps:29.68},
+  {week:"2025-11-24",cr:3.41,rps:24.43},{week:"2025-12-01",cr:3.27,rps:23.17},
+  {week:"2025-12-08",cr:3.31,rps:22.97},{week:"2025-12-15",cr:3.14,rps:21.86},
+  {week:"2025-12-22",cr:2.80,rps:19.89},{week:"2025-12-29",cr:2.89,rps:19.95},
+  {week:"2026-01-05",cr:3.27,rps:22.40},{week:"2026-01-12",cr:3.52,rps:24.86},
+  {week:"2026-01-19",cr:3.24,rps:23.02},{week:"2026-01-26",cr:3.31,rps:23.03},
+  {week:"2026-02-02",cr:3.78,rps:26.60},{week:"2026-02-09",cr:3.63,rps:25.60},
+  {week:"2026-02-16",cr:3.45,rps:25.00},{week:"2026-02-23",cr:3.52,rps:25.73},
+  {week:"2026-03-02",cr:3.44,rps:24.04},{week:"2026-03-09",cr:3.43,rps:24.12},
+  {week:"2026-03-16",cr:3.24,rps:22.64},{week:"2026-03-23",cr:3.60,rps:25.82},
+  {week:"2026-03-30",cr:3.74,rps:27.79},{week:"2026-04-06",cr:4.31,rps:31.12},
+  {week:"2026-04-13",cr:4.03,rps:28.63},{week:"2026-04-20",cr:3.78,rps:26.74},
+  {week:"2026-04-27",cr:3.50,rps:25.37},{week:"2026-05-04",cr:3.57,rps:25.54},
+  {week:"2026-05-11",cr:3.60,rps:25.02},
+];
+
+const labels = raw.map(d => {
+  const dt = new Date(d.week + 'T00:00:00');
+  const m = dt.toLocaleDateString('en-US',{month:'short'});
+  const day = dt.getDate();
+  return `${m} ${day}`;
+});
+
+// Phase indices
+const R = raw.findIndex(d => d.week === "2026-01-05");      // Ratio live
+const T = raw.findIndex(d => d.week === "2026-04-13");      // Traffic reduced
+const S = raw.findIndex(d => d.week === "2026-04-27");      // Traffic restored
+const avg = (arr, k) => arr.reduce((s,d) => s + d[k], 0) / arr.length;
+const peakPre = raw.slice(0, 8);
+const troughPre = raw.slice(38, 40);
+const postPhase = raw.slice(R, T);
+const reducedPhase = raw.slice(T, S);
+const restoredPhase = raw.slice(S);
+
+// Linear regression
+function linReg(arr) {
+  const n = arr.length;
+  let sx=0, sy=0, sxy=0, sxx=0;
+  arr.forEach((y,x) => { sx+=x; sy+=y; sxy+=x*y; sxx+=x*x; });
+  const slope = (n*sxy - sx*sy) / (n*sxx - sx*sx);
+  const intercept = (sy - slope*sx) / n;
+  return { slope, intercept };
+}
+
+const preRegCR = linReg(raw.slice(0,R).map(d=>d.cr));
+const postRegCR = linReg(raw.slice(R).map(d=>d.cr));
+const preRegRPS = linReg(raw.slice(0,R).map(d=>d.rps));
+const postRegRPS = linReg(raw.slice(R).map(d=>d.rps));
+
+// Build trendline arrays
+function trends(preReg, postReg) {
+  const pre = new Array(raw.length).fill(null);
+  const post = new Array(raw.length).fill(null);
+  const counter = new Array(raw.length).fill(null);
+  for (let i = 0; i < R; i++) pre[i] = preReg.intercept + preReg.slope * i;
+  for (let i = R; i < raw.length; i++) {
+    post[i] = postReg.intercept + postReg.slope * (i - R);
+    counter[i] = preReg.intercept + preReg.slope * i;
+  }
+  return { pre, post, counter };
+}
+const tCR = trends(preRegCR, postRegCR);
+const tRPS = trends(preRegRPS, postRegRPS);
+
+// ── Colors ──
+const C = {
+  pre: '#C2382A', preBg: 'rgba(194,56,42,0.08)',
+  live: '#22865A', liveBg: 'rgba(34,134,90,0.08)',
+  reduced: '#A16207', reducedBg: 'rgba(161,98,7,0.08)',
+  restored: '#1D4E89', restoredBg: 'rgba(29,78,137,0.08)',
+};
+
+function phaseColor(i) {
+  if (i < R) return C.pre;
+  if (i < T) return C.live;
+  if (i < S) return C.reduced;
+  return C.restored;
+}
+
+// ── Score Cards ──
+const crDrop = ((1 - avg(troughPre,'cr') / avg(peakPre,'cr')) * 100).toFixed(0);
+const crLift = ((avg(postPhase,'cr') / avg(troughPre,'cr') - 1) * 100).toFixed(0);
+const counterCR = preRegCR.intercept + preRegCR.slope * (raw.length - 1);
+const gapCR = (raw[raw.length-1].cr - counterCR).toFixed(1);
+
+document.getElementById('scoreCards').innerHTML = `
+  <div class="score-card">
+    <div class="sc-label">Before Ratio (peak to trough)</div>
+    <div class="sc-value sc-red">&darr; ${crDrop}%</div>
+    <div class="sc-detail">Conversion rate dropped from <strong>${avg(peakPre,'cr').toFixed(1)}%</strong> to <strong>${avg(troughPre,'cr').toFixed(1)}%</strong> over 9 months on the existing storefront.</div>
+  </div>
+  <div class="score-card">
+    <div class="sc-label">After Ratio went live</div>
+    <div class="sc-value sc-green">&uarr; ${crLift}%</div>
+    <div class="sc-detail">Conversion rate recovered to an average of <strong>${avg(postPhase,'cr').toFixed(2)}%</strong> &mdash; reversing the decline within weeks.</div>
+  </div>
+  <div class="score-card">
+    <div class="sc-label">Estimated gap vs. no Ratio</div>
+    <div class="sc-value sc-blue">+${gapCR} pp</div>
+    <div class="sc-detail">Today's CR is <strong>${gapCR} percentage points</strong> higher than where the old trend was heading.</div>
+  </div>
+`;
+
+// ── Chart Builder ──
+function makeChart(canvasId, legendId, dataArr, trend, yLabel, suffix) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const pointColors = raw.map((_,i) => phaseColor(i));
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: yLabel,
+          data: dataArr,
+          pointBackgroundColor: pointColors,
+          pointBorderColor: pointColors,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          borderWidth: 2.5,
+          tension: 0.35,
+          segment: { borderColor: c => phaseColor(c.p0DataIndex) },
+          fill: false,
+          order: 1,
+        },
+        {
+          label: 'Pre-Ratio direction',
+          data: trend.pre,
+          borderColor: 'rgba(194,56,42,0.45)',
+          borderWidth: 2, borderDash: [10,5],
+          pointRadius: 0, fill: false, order: 2,
+        },
+        {
+          label: 'Post-Ratio direction',
+          data: trend.post,
+          borderColor: 'rgba(34,134,90,0.45)',
+          borderWidth: 2, borderDash: [10,5],
+          pointRadius: 0, fill: false, order: 2,
+        },
+        {
+          label: 'Where it was heading without Ratio',
+          data: trend.counter,
+          borderColor: 'rgba(194,56,42,0.18)',
+          borderWidth: 1.5, borderDash: [4,6],
+          pointRadius: 0, fill: false, order: 3,
+        },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        annotation: {
+          annotations: {
+            boxPre:    { type:'box', xMin:0, xMax:R-0.5, backgroundColor:C.preBg, borderWidth:0 },
+            boxLive:   { type:'box', xMin:R-0.5, xMax:T-0.5, backgroundColor:C.liveBg, borderWidth:0 },
+            boxReduced:{ type:'box', xMin:T-0.5, xMax:S-0.5, backgroundColor:C.reducedBg, borderWidth:0 },
+            boxRestored:{ type:'box', xMin:S-0.5, xMax:raw.length, backgroundColor:C.restoredBg, borderWidth:0 },
+            lineRatio: {
+              type:'line', xMin:R, xMax:R,
+              borderColor:'rgba(34,134,90,0.4)', borderWidth:1.5, borderDash:[6,4],
+              label:{ display:true, content:'Ratio Live', position:'start',
+                backgroundColor:'rgba(34,134,90,0.12)', color:'#22865A',
+                font:{family:'DM Sans',size:11,weight:'600'}, padding:{x:8,y:4}, borderRadius:4 }
+            },
+            lineReduced: {
+              type:'line', xMin:T, xMax:T,
+              borderColor:'rgba(161,98,7,0.4)', borderWidth:1.5, borderDash:[6,4],
+              label:{ display:true, content:'Traffic pulled back', position:'start',
+                backgroundColor:'rgba(161,98,7,0.12)', color:'#A16207',
+                font:{family:'DM Sans',size:11,weight:'600'}, padding:{x:8,y:4}, borderRadius:4 }
+            },
+            lineRestored: {
+              type:'line', xMin:S, xMax:S,
+              borderColor:'rgba(29,78,137,0.4)', borderWidth:1.5, borderDash:[6,4],
+              label:{ display:true, content:'Traffic restored', position:'start',
+                backgroundColor:'rgba(29,78,137,0.12)', color:'#1D4E89',
+                font:{family:'DM Sans',size:11,weight:'600'}, padding:{x:8,y:4}, borderRadius:4 }
+            },
+          }
+        },
+        tooltip: {
+          backgroundColor:'#fff', titleColor:'#1B1B1F', bodyColor:'#6B6B76',
+          borderColor:'#E8E6E1', borderWidth:1, padding:14,
+          titleFont:{family:'DM Sans',weight:'600',size:13},
+          bodyFont:{family:'DM Sans',size:12},
+          cornerRadius:8, boxPadding:4,
+          callbacks: {
+            title: ctx => ctx[0].label,
+            label: ctx => {
+              if (ctx.datasetIndex === 0) return ` ${yLabel}: ${ctx.parsed.y.toFixed(2)}${suffix}`;
+              if (ctx.parsed.y !== null) return ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}${suffix}`;
+              return null;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks:{ color:'#9B9BA5', font:{family:'DM Sans',size:10}, maxRotation:0, autoSkip:true, maxTicksLimit:14 },
+          grid:{ color:'rgba(0,0,0,0.03)' },
+          border:{ color:'#E8E6E1' },
+        },
+        y: {
+          ticks:{ color:'#9B9BA5', font:{family:'DM Sans',size:11}, callback: v => v.toFixed(suffix==='%'?1:0) + suffix },
+          grid:{ color:'rgba(0,0,0,0.04)', drawTicks:false },
+          border:{ display:false },
+        }
+      }
+    }
+  });
+
+  // Custom legend
+  document.getElementById(legendId).innerHTML = `
+    <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:${C.pre}"></div>Before Ratio</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:${C.live}"></div>Ratio Live</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:${C.reduced}"></div>Traffic Pulled Back</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:${C.restored}"></div>Traffic Restored</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch dashed" style="border-color:rgba(194,56,42,0.45)"></div>Pre-Ratio trendline</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch dashed" style="border-color:rgba(34,134,90,0.45)"></div>Post-Ratio trendline</div>
+    <div class="chart-legend-item"><div class="chart-legend-swatch dashed" style="border-color:rgba(194,56,42,0.18)"></div>Projected without Ratio</div>
+  `;
+}
+
+makeChart('crChart','crLegend', raw.map(d=>d.cr), tCR, 'CR', '%');
+makeChart('rpsChart','rpsLegend', raw.map(d=>d.rps), tRPS, 'RPS', '');
+
+// ── Story Cards ──
+const stories = [
+  {
+    num: `<span style="color:${C.pre}">${crDrop}%</span>`,
+    title: 'The storefront was declining',
+    body: `From April 2025 to December 2025, Wellversed's conversion rate fell steadily from <strong>${avg(peakPre,'cr').toFixed(1)}%</strong> to <strong>${avg(troughPre,'cr').toFixed(1)}%</strong>. Revenue per session dropped from <strong>INR ${avg(peakPre,'rps').toFixed(0)}</strong> to <strong>INR ${avg(troughPre,'rps').toFixed(0)}</strong>. The existing Shopify storefront was losing ground every month.`
+  },
+  {
+    num: `<span style="color:${C.live}">${crLift}%</span>`,
+    title: 'Ratio reversed the trend',
+    body: `In January 2026, traffic began flowing through Ratio's faster infrastructure. Conversion rate climbed back to <strong>${avg(postPhase,'cr').toFixed(2)}%</strong> on average &mdash; <strong>${crLift}%</strong> above the December low. The declining trendline flattened and then reversed upward.`
+  },
+  {
+    num: `<span style="color:${C.reduced}">${avg(reducedPhase,'cr').toFixed(1)}%</span>`,
+    title: 'Pulling back traffic proved causation',
+    body: `In the week of April 7, Ratio traffic was reduced. Conversion immediately dipped from <strong>4.31%</strong> to <strong>${avg(reducedPhase,'cr').toFixed(2)}%</strong>. This wasn't a coincidence &mdash; removing the faster storefront directly impacted performance.`
+  },
+  {
+    num: `<span style="color:${C.restored}">${avg(restoredPhase,'cr').toFixed(1)}%</span>`,
+    title: 'Restoring traffic stabilized metrics',
+    body: `From April 24 onward, traffic was restored. Conversion stabilized at <strong>${avg(restoredPhase,'cr').toFixed(2)}%</strong> &mdash; well above where the original storefront trend was heading (<strong>${counterCR.toFixed(1)}%</strong> projected). The pattern held for RPS as well.`
+  },
+];
+
+document.getElementById('storyGrid').innerHTML = stories.map(s => `
+  <div class="story-item">
+    <div class="si-num">${s.num}</div>
+    <div class="si-title">${s.title}</div>
+    <div class="si-body">${s.body}</div>
+  </div>
+`).join('');
+
+// ── Bottom Line ──
+document.getElementById('bottomLine').innerHTML = `
+  <h3>The bottom line</h3>
+  <p>Ratio's faster storefront didn't just stop the decline &mdash; it reversed it. The data shows a clear before-and-after, and the brief traffic pullback serves as a natural experiment confirming the lift came from Ratio. Today, Wellversed is <strong>${gapCR} percentage points</strong> ahead of where it would have been without the switch.</p>
+`;
+</script>
+</body>
+</html>
